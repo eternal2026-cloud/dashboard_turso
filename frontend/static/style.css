@@ -1,0 +1,642 @@
+/* ============================================================
+   STITCH LIGHT PALETTE — Dashboard de Control Agricola
+   Basado en el diseño de referencia Stitch / IndustrialHub
+   ============================================================ */
+
+:root {
+    /* Colores principales - Stitch Light Theme */
+    --bg-app: #f4f6f9;
+    --bg-sidebar: #ffffff;
+    --bg-card: #ffffff;
+    --bg-header: #ffffff;
+    --bg-table-header: #fafafa;
+    --bg-hover: #fef2f2;
+    --bg-input: #ffffff;
+
+    /* Acento rojo - igual al diseño Stitch de referencia */
+    --red-primary: #D32F2F;
+    --red-dark: #B71C1C;
+    --red-light: #FFEBEE;
+    --red-mid: #ef9a9a;
+
+    /* Textos */
+    --text-primary: #1a1a1a;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --text-white: #ffffff;
+
+    /* Bordes */
+    --border: #e5e7eb;
+    --border-focus: #D32F2F;
+
+    /* Status */
+    --green: #2E7D32;
+    --green-light: #E8F5E9;
+    --yellow: #F9A825;
+    --yellow-light: #FFFDE7;
+    --red-status: #C62828;
+
+    /* Sombras */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, .08);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, .10);
+    --shadow-lg: 0 4px 16px rgba(0, 0, 0, .12);
+
+    /* Tipografía */
+    --font: 'Outfit', 'Segoe UI', sans-serif;
+
+    /* Dimensiones */
+    --sidebar-w: 260px;
+    --radius: 8px;
+    --radius-sm: 5px;
+}
+
+/* ============ RESET ============ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg-app);
+    color: var(--text-primary);
+}
+
+button {
+    cursor: pointer;
+}
+
+input,
+select {
+    font-family: var(--font);
+}
+
+/* ============ LAYOUT ============ */
+.app-container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* ============ SIDEBAR ============ */
+.sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, .06);
+    z-index: 10;
+}
+
+.logo-area {
+    padding: 18px 16px 14px;
+    border-bottom: 2px solid var(--red-primary);
+    background: var(--red-primary);
+}
+
+.logo-area img.logo-img {
+    height: 38px;
+    max-width: 180px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
+.logo-area .logo-fallback {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-white);
+    letter-spacing: .5px;
+}
+
+.filters-section {
+    padding: 14px 14px 10px;
+    flex: 1;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin: 14px 0 10px;
+}
+
+.section-title:first-child {
+    margin-top: 2px;
+}
+
+.section-title svg {
+    width: 14px;
+    height: 14px;
+}
+
+.filter-group {
+    margin-bottom: 12px;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+}
+
+.filter-group input[type="date"],
+.filter-group select {
+    width: 100%;
+    padding: 7px 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 13px;
+    transition: border-color .2s;
+}
+
+.filter-group input[type="date"]:focus,
+.filter-group select:focus {
+    outline: none;
+    border-color: var(--red-primary);
+    box-shadow: 0 0 0 2px var(--red-light);
+}
+
+.date-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sub-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.sub-filter select {
+    width: auto;
+    flex: 1;
+}
+
+.slider-value {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--red-primary);
+    min-width: 38px;
+    text-align: right;
+}
+
+.slider-container input[type="range"] {
+    width: 100%;
+    accent-color: var(--red-primary);
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 12px 0;
+}
+
+/* ============ EXPORT SECTION ============ */
+.export-section {
+    padding: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 9px 14px;
+    background: var(--red-primary);
+    color: var(--text-white);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background .18s, transform .12s;
+    margin-bottom: 8px;
+}
+
+.btn-primary:hover {
+    background: var(--red-dark);
+    transform: translateY(-1px);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 9px 14px;
+    background: var(--bg-input);
+    color: var(--red-primary);
+    border: 1.5px solid var(--red-primary);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background .18s, color .18s;
+}
+
+.btn-secondary:hover {
+    background: var(--red-light);
+}
+
+.btn-primary svg,
+.btn-secondary svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ============ MAIN CONTENT ============ */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-app);
+}
+
+/* ============ TOP BAR ============ */
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    min-height: 58px;
+}
+
+.top-bar h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.top-bar h2 svg {
+    color: var(--red-primary);
+    width: 20px;
+    height: 20px;
+}
+
+.badge {
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--red-light);
+    color: var(--red-primary);
+    padding: 2px 9px;
+    border-radius: 20px;
+    border: 1px solid var(--red-mid);
+}
+
+.loading {
+    font-size: 13px;
+    color: var(--red-primary);
+    font-weight: 600;
+    animation: pulse 1.4s infinite;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .4;
+    }
+}
+
+/* ============ TABS ============ */
+.tabs-nav {
+    display: flex;
+    gap: 2px;
+    padding: 0 22px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+}
+
+.tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    transition: color .18s, border-color .18s;
+    white-space: nowrap;
+}
+
+.tab-btn:hover {
+    color: var(--text-primary);
+}
+
+.tab-btn.active {
+    color: var(--red-primary);
+    border-bottom-color: var(--red-primary);
+}
+
+.tab-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ============ TAB CONTENT ============ */
+.tab-content {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 22px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* ============ KPI CARDS ============ */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s, transform .15s;
+}
+
+.kpi-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background: var(--red-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-icon svg {
+    color: var(--red-primary);
+    width: 22px;
+    height: 22px;
+}
+
+.kpi-info h3 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.kpi-info p {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+/* ============ CHART SECTIONS ============ */
+.charts-row {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+.chart-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+}
+
+.chart-main {
+    grid-column: 1;
+}
+
+.small-chart-col {
+    grid-column: 2;
+}
+
+.chart-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.chart-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.chart-header h3 svg {
+    color: var(--red-primary);
+    width: 16px;
+    height: 16px;
+}
+
+.chart-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.chart-controls label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.chart-controls input[type="radio"] {
+    accent-color: var(--red-primary);
+}
+
+.chart-container-main {
+    height: 340px;
+}
+
+.chart-container-small {
+    height: 240px;
+}
+
+.chart-container-full {
+    height: 320px;
+}
+
+/* ============ TABLES ============ */
+.table-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+}
+
+.table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.table-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.table-header h3 svg {
+    color: var(--red-primary);
+    width: 16px;
+    height: 16px;
+}
+
+.table-count {
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--red-light);
+    color: var(--red-primary);
+    padding: 2px 10px;
+    border-radius: 20px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+}
+
+table#analysis-table,
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+table#analysis-table thead tr,
+.data-table thead tr {
+    background: var(--red-primary);
+    color: var(--text-white);
+}
+
+table#analysis-table th,
+.data-table th {
+    padding: 10px 13px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+
+table#analysis-table td,
+.data-table td {
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+}
+
+table#analysis-table tbody tr:hover,
+.data-table tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+.clickable-row {
+    cursor: pointer;
+}
+
+.clickable-row:hover {
+    background: var(--bg-hover) !important;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .charts-row {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    :root {
+        --sidebar-w: 220px;
+    }
+}

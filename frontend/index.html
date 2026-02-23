@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BI Agrícola — Dashboard de Control | Turso Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="/static/logo.png" alt="Logo empresa" class="logo-img"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+                <span class="logo-fallback" style="display:none">Dashboard Agricola</span>
+            </div>
+
+            <div class="filters-section">
+                <div class="section-title">
+                    <i data-lucide="settings"></i> Configuración
+                </div>
+
+                <div class="filter-group">
+                    <label>Rango de Fechas</label>
+                    <div class="date-inputs">
+                        <input type="date" id="date-start">
+                        <input type="date" id="date-end">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Labor</label>
+                    <select id="labor-select">
+                        <option value="(TODAS)">(TODAS)</option>
+                    </select>
+                </div>
+
+                <hr class="divider">
+
+                <div class="section-title">
+                    <i data-lucide="search"></i> Filtros de Análisis
+                </div>
+
+                <div class="filter-group">
+                    <label>Eficiencia Actual (%)</label>
+                    <div class="slider-container">
+                        <div class="sub-filter">
+                            <select id="op-act">
+                                <option value="Menor que (<)">Menor que (&lt;)</option>
+                                <option value="Mayor que (>)">Mayor que (&gt;)</option>
+                                <option value="Mayor o igual (>=)">Mayor o igual (&gt;=)</option>
+                                <option value="Menor o igual (<=)">Menor o igual (&lt;=)</option>
+                                <option value="Igual a (=)">Igual a (=)</option>
+                            </select>
+                            <span id="val-act-display" class="slider-value">80%</span>
+                        </div>
+                        <input type="range" id="val-act" min="0" max="200" value="80" step="5">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Eficiencia Histórica (%)</label>
+                    <div class="slider-container">
+                        <div class="sub-filter">
+                            <select id="op-hist">
+                                <option value="Menor que (<)">Menor que (&lt;)</option>
+                                <option value="Mayor que (>)">Mayor que (&gt;)</option>
+                                <option value="Mayor o igual (>=)">Mayor o igual (&gt;=)</option>
+                                <option value="Menor o igual (<=)">Menor o igual (&lt;=)</option>
+                                <option value="Igual a (=)">Igual a (=)</option>
+                            </select>
+                            <span id="val-hist-display" class="slider-value">100%</span>
+                        </div>
+                        <input type="range" id="val-hist" min="0" max="200" value="100" step="5">
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-section">
+                <div class="section-title">
+                    <i data-lucide="download"></i> Exportar
+                </div>
+                <div class="filter-group">
+                    <label>Formato Columnas</label>
+                    <select id="export-mode">
+                        <option value="classic">Horas + % Eficiencia</option>
+                        <option value="real_eff">Rend/Hr Real + % Eficiencia</option>
+                        <option value="full">Desglose Completo</option>
+                    </select>
+                </div>
+                <button id="btn-export" class="btn-primary">
+                    <i data-lucide="file-spreadsheet"></i> Descargar Excel
+                </button>
+                <button id="btn-download-pdf" onclick="downloadPDF()" class="btn-secondary">
+                    <i data-lucide="file-text"></i> Generar PDF
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h2><i data-lucide="layout-dashboard"></i> Dashboard de Control Agrícola <span
+                        class="badge">Destajo</span></h2>
+                <div id="loading-indicator" class="loading hidden">Cargando datos...</div>
+            </header>
+
+            <!-- Tabs -->
+            <nav class="tabs-nav">
+                <button class="tab-btn active" data-tab="general">
+                    <i data-lucide="bar-chart-4"></i> General
+                </button>
+                <button class="tab-btn" data-tab="lotes">
+                    <i data-lucide="map"></i> Por Lotes
+                </button>
+                <button class="tab-btn" data-tab="analisis">
+                    <i data-lucide="trending-up"></i> Análisis Avanzado
+                </button>
+                <button class="tab-btn" data-tab="operarios">
+                    <i data-lucide="users"></i> Operarios
+                </button>
+                <button class="tab-btn" data-tab="validador">
+                    <i data-lucide="shield-check"></i> Validador
+                </button>
+            </nav>
+
+            <!-- TAB: GENERAL -->
+            <div class="tab-content active" id="tab-general">
+                <section class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i data-lucide="bar-chart-4"></i></div>
+                        <div class="kpi-info">
+                            <h3>Rendimiento Promedio</h3>
+                            <p id="kpi-rend">0.00</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i data-lucide="zap"></i></div>
+                        <div class="kpi-info">
+                            <h3>Prod. Real / Hora</h3>
+                            <p id="kpi-prod">0.00</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i data-lucide="users"></i></div>
+                        <div class="kpi-info">
+                            <h3>Total Operarios</h3>
+                            <p id="kpi-ops">0</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="charts-row">
+                    <div class="chart-section chart-main">
+                        <div class="chart-header">
+                            <h3><i data-lucide="trending-up"></i> Tendencia y Volumen</h3>
+                            <div class="chart-controls">
+                                <label><input type="radio" name="chart-type" value="metas" checked> Metas</label>
+                                <label><input type="radio" name="chart-type" value="bollinger"> Bollinger</label>
+                            </div>
+                        </div>
+                        <div id="trend-chart" class="chart-container-main"></div>
+                    </div>
+
+                    <div class="small-chart-col">
+                        <div class="chart-section">
+                            <div class="chart-header">
+                                <h3><i data-lucide="pie-chart"></i> Clasificación</h3>
+                            </div>
+                            <div id="pie-chart" class="chart-container-small"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="table-section">
+                    <div class="table-header">
+                        <h3><i data-lucide="alert-triangle"></i> Análisis de Reubicación (Peores)</h3>
+                        <span id="table-count" class="table-count">0 operarios</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="analysis-table">
+                            <thead>
+                                <tr>
+                                    <th>DNI</th>
+                                    <th>Operario</th>
+                                    <th>Labor Actual</th>
+                                    <th>% Efic. Actual</th>
+                                    <th>Días (Act)</th>
+                                    <th>Mejor Labor Hist</th>
+                                    <th>% Eff Hist</th>
+                                    <th>Días (Hist)</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB: POR LOTES -->
+            <div class="tab-content" id="tab-lotes">
+                <section class="charts-grid">
+                    <div class="chart-section">
+                        <div class="chart-header">
+                            <h3><i data-lucide="percent"></i> % Cumplimiento por Lote</h3>
+                            <p class="chart-subtitle">Promedio de rend real/hr vs meta mínima por día</p>
+                        </div>
+                        <div id="cumplimiento-chart" class="chart-container-full"></div>
+                    </div>
+                </section>
+
+                <section class="table-section">
+                    <div class="table-header">
+                        <h3><i data-lucide="table"></i> Productividad por Lote (Click para detalle)</h3>
+                    </div>
+                    <div id="tabla-lotes-container" class="table-wrapper"></div>
+                </section>
+            </div>
+
+            <!-- TAB: ANÁLISIS AVANZADO -->
+            <div class="tab-content" id="tab-analisis">
+                <section class="charts-grid">
+                    <div class="chart-section">
+                        <div class="chart-header">
+                            <h3><i data-lucide="bar-chart-3"></i> Análisis Pareto 80/20</h3>
+                            <p class="chart-subtitle">Lotes que representan el 80% de la producción</p>
+                        </div>
+                        <div id="pareto-chart" class="chart-container-full"></div>
+                    </div>
+
+                    <div class="chart-section">
+                        <div class="chart-header">
+                            <h3><i data-lucide="scatter-chart"></i> Correlación Personas vs Producción</h3>
+                            <p class="chart-subtitle">Personas únicas asistentes vs producción promedio</p>
+                        </div>
+                        <div id="correlacion-chart" class="chart-container-full"></div>
+                    </div>
+
+                    <div class="chart-section">
+                        <div class="chart-header">
+                            <h3><i data-lucide="activity"></i> Evolución de Clasificación</h3>
+                            <p class="chart-subtitle">Tendencia temporal de BR/AR/MR</p>
+                        </div>
+                        <div id="evolucion-chart" class="chart-container-full"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB: OPERARIOS -->
+            <div class="tab-content" id="tab-operarios">
+                <section class="table-section">
+                    <div class="table-header">
+                        <h3><i data-lucide="users"></i> Productividad por Tipo de Rendimiento (Click para detalle)</h3>
+                    </div>
+                    <div id="tabla-tipos-container" class="table-wrapper"></div>
+                </section>
+            </div>
+
+            <!-- TAB: VALIDADOR RETIROS -->
+            <div class="tab-content" id="tab-validador">
+                <section class="validador-section">
+                    <div class="chart-section">
+                        <div class="chart-header">
+                            <h3><i data-lucide="shield-check"></i> Validador de Retiros — Auditoría 1D</h3>
+                        </div>
+                        <div id="validador-drop-zone" class="drop-zone"
+                            ondragover="event.preventDefault(); this.classList.add('drop-zone-active');"
+                            ondragleave="this.classList.remove('drop-zone-active');"
+                            ondrop="handleValidadorDrop(event)">
+                            <i data-lucide="upload" style="width:48px;height:48px;stroke-width:1.5;color:#888;"></i>
+                            <p class="drop-zone-title">Arrastra archivos de listas de retiro aquí</p>
+                            <p class="drop-zone-subtitle">o haz clic para seleccionar archivos .xlsx</p>
+                            <input type="file" id="validador-file-input" multiple accept=".xlsx,.xls"
+                                onchange="handleValidadorFileInput(event)" class="drop-zone-input">
+                        </div>
+                        <div id="validador-status" class="upload-status" style="display:none;"></div>
+                    </div>
+
+                    <!-- Sub-tabs -->
+                    <div id="validador-results" style="display:none;">
+                        <div class="validador-tabs">
+                            <button class="vtab active" data-vtab="detalle" onclick="switchValidadorTab('detalle')">
+                                <i data-lucide="file-spreadsheet"></i> Detalle
+                            </button>
+                            <button class="vtab" data-vtab="resumen" onclick="switchValidadorTab('resumen')">
+                                <i data-lucide="check-circle"></i> Resumen Jefes
+                            </button>
+                            <button class="vtab" data-vtab="ejecutivo" onclick="switchValidadorTab('ejecutivo')">
+                                <i data-lucide="alert-triangle"></i> Resumen Ejecutivo
+                            </button>
+                            <button class="vtab" data-vtab="reincidentes" onclick="switchValidadorTab('reincidentes')">
+                                <i data-lucide="users"></i> Reincidentes
+                            </button>
+                            <button class="vtab vtab-export" onclick="downloadValidadorExcel()">
+                                <i data-lucide="download"></i> Descargar Excel
+                            </button>
+                        </div>
+
+                        <div class="vtab-content active" id="vtab-detalle">
+                            <div id="validador-detalle-container" class="table-wrapper"></div>
+                        </div>
+                        <div class="vtab-content" id="vtab-resumen">
+                            <div id="validador-resumen-container" class="table-wrapper"></div>
+                        </div>
+                        <div class="vtab-content" id="vtab-ejecutivo">
+                            <div id="validador-ejecutivo-container" class="table-wrapper"></div>
+                        </div>
+                        <div class="vtab-content" id="vtab-reincidentes">
+                            <p class="reincidentes-note">DNIs únicos que reincidieron, cruzados con Zprop para
+                                ubicarlos.</p>
+                            <div id="validador-reincidentes-container" class="table-wrapper"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabName = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(`tab-${tabName}`).classList.add('active');
+
+                if (tabName === 'lotes') {
+                    updateCumplimientoLotes();
+                    updateTablaLotes();
+                } else if (tabName === 'analisis') {
+                    updateDashboardAdvanced();
+                } else if (tabName === 'operarios') {
+                    updateTablaTipos();
+                } else if (tabName === 'validador') {
+                    lucide.createIcons();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+# Dashboard Turso
+__pycache__/
+*.pyc
+*.pyo
+*.pkl
+.env
+node_modules/
+dist/
+local_replica.db
+*.db
+.DS_Store
+Thumbs.db
+zprop_temp.pkl
